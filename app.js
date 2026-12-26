@@ -20,7 +20,7 @@ function curve(p,closed){
 const lines=s=>s.split('|').map(q=>q[0]==='e'?toPath(q):curve(q.split(' ').map(r=>{const[x,y]=nums(r);return{x,y,c:r.endsWith('!')}}))).join('');
 const angles=new Set();
 function figure(shapes,side,x){
- return`<g transform="translate(${x})">`+shapes.map(([name,k,pts,ang,ln])=>{
+ return`<g transform="translate(${x})">${side==='B'?'<rect class="behind" x="-450" y="-2000" width="4000" height="6000"/>':''}<text class="cap" y="-62">${side==='B'?'מאחור':'מלפנים'}</text>`+shapes.map(([name,k,pts,ang,ln])=>{
   const d=pts.split('|').map(toPath).join(''),cls={b:'base',m:'mu',h:'hole'}[k];
   if(ang!=null)angles.add(ang);
   const half=`<path class="${cls}" d="${d}"/>`+(ang!=null?`<path class="fib" d="${d}" style="fill:url(#f${ang})"/>`:'')+(ln?`<path class="ln" d="${lines(ln)}"/>`:'');
@@ -85,6 +85,7 @@ const view=v=>({x:v[0]-v[2]*5/12,y:v[1]-v[2]/2,h:v[2]}), WHOLE=view([450,790,189
 const tint=c=>{const l=CARDS.filter(o=>o.r===c.r);return COLORS[l.indexOf(c)%COLORS.length]};
 function setCam(c){
  cam=c;$('body').setAttribute('viewBox',`${c.x} ${c.y} ${c.h*5/6} ${c.h}`);
+ $('stage').dataset.side=c.h>1000?'':c.x+c.h*5/12>BX/2?'back':'front'; // the whole view shows both and has its own captions
  const k=$('stage').clientHeight/c.h;
  for(const it of items){it.px=(it.c.wx-c.x)*k;it.py=(it.c.y-c.y)*k;if(it.dot){it.dot.style.left=it.px+'px';it.dot.style.top=it.py+'px'}}
 }
@@ -98,11 +99,11 @@ function fly(to,then){
   if(p<1)requestAnimationFrame(step);else{busy=false;then?.()}
  };step(t0);
 }
-function labels(){ // put every pill at a side where it hides no open dot, no other pill and not its own muscle point
+function labels(){ // put every pill at a side where it hides no open dot, no other pill and not its own muscle point; the bottom left corner belongs to the front/back sign
  const W=$('stage').clientWidth,H=$('stage').clientHeight,dots=items.filter(i=>i.dot),done=[];let w='';
  for(const i of items.filter(i=>i.pill).sort((a,b)=>a.py-b.py)){
   const pw=i.pill.offsetWidth;let best=null;
-  for(const x of[8,W-8-pw])for(let y=18;y<=H-18;y+=4){
+  for(const x of[8,W-8-pw])for(let y=18;y<=H-(x===8?52:18);y+=4){
    const over=(p,m)=>p.px>x-m&&p.px<x+pw+m&&p.py>y-14-m&&p.py<y+14+m;
    const cost=Math.abs(y-i.py)+((x===8)===(i.c.side==='L')?0:60)+(over(i,4)?40:0)+300*dots.filter(d=>over(d,11)).length+1000*done.filter(d=>x<d.x+d.pw&&d.x<x+pw&&Math.abs(y-d.y)<31).length;
    if(!best||cost<best.cost)best={x,y,pw,cost};

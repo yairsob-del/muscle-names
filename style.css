@@ -19,6 +19,10 @@ h1{flex:1}
 .stage{position:relative;aspect-ratio:5/6;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:2px 4px 0 var(--ink);
  background:repeating-linear-gradient(#41536f 0 1px,#0000 1px 16px) 6px 0/6px 100% no-repeat,repeating-linear-gradient(#41536f 0 1px,#0000 1px 16px) calc(100% - 6px) 0/6px 100% no-repeat,var(--navy)}
 .stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.behind{fill:#a03c46;fill-opacity:.45;pointer-events:none}
+.cap{fill:var(--tag);font-size:76px;font-weight:600;text-anchor:middle;pointer-events:none}
+.stage[data-side=front]::before,.stage[data-side=back]::before{content:"מלפנים";position:absolute;z-index:1;left:8px;bottom:8px;padding:4px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--tag);font-size:15px;font-weight:600;line-height:20px;pointer-events:none}
+.stage[data-side=back]::before{content:"מאחור";background:#f0a9a0}
 .base{fill:#33445f;stroke:#16223a;stroke-width:2}
 .mu{fill:#465975;stroke:#16223a;stroke-width:2;stroke-linejoin:round;transition:fill .35s}
 .hole{fill:var(--navy);stroke:#16223a;stroke-width:2}
