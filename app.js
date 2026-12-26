@@ -39,7 +39,7 @@ function load(){
   if(s.v!==1||!(s.lv>=1&&s.lv<=TOTAL+1)||typeof s.it!=='object')throw 0;
   for(const[id,q]of Object.entries(s.it))if(!card(id)||!['s','nl','iv','d','i','ok','no'].every(k=>Number.isFinite(q[k])))delete s.it[id];
   s.lv=Math.floor(s.lv);
-  for(let n=1;n<s.lv;n++)for(const id of plan(n).intro)add(s,id,s.lv); // a damaged card starts over
+  for(const q of Object.values(s.it))if(!(q.t>=0))q.t=0; // saved before open mistakes were counted
   return s;
  }catch{return blank()}
 }
@@ -58,7 +58,7 @@ function setCam(c){
  for(const it of items){it.px=(it.c.wx-c.x)*k;it.py=(it.c.y-c.y)*k;if(it.dot){it.dot.style.left=it.px+'px';it.dot.style.top=it.py+'px'}}
 }
 function fly(to,then){
- const me=run,from=cam||to,far=Math.hypot(to.x-from.x,to.y-from.y)+Math.abs(to.h-from.h),ms=calm.matches||far<1?0:500+Math.min(700,far*.6),t0=performance.now();
+ const me=run,from=cam||to,far=Math.hypot(to.x-from.x,to.y-from.y)+Math.abs(to.h-from.h),ms=calm.matches||far<1?0:250+Math.min(350,far*.3),t0=performance.now();
  busy=true;
  const step=t=>{
   if(me!==run)return;
@@ -111,20 +111,20 @@ function home(){
  $('s1').textContent=`${got.length} מתוך ${CARDS.length}`;$('s2').textContent=got.filter(i=>st.it[i].s>=5).length;$('s3').textContent=d.length;
  const go=$('go');go.innerHTML='';
  if(d.length)button(`חזרה יומית, ${d.length===1?'שריר אחד':d.length+' שרירים'}`,'go',go,()=>begin('review'));
- button(lv>TOTAL?'תרגול חופשי':lv===1?'להתחיל בשלב 1':`${plan(lv).type==='test'?'מבחן, שלב':'שלב'} ${lv}`,d.length?'':'go',go,()=>begin('level',lv));
+ button(lv>TOTAL?'תרגול חופשי':lv===1?'להתחיל בשלב 1':`${isTest(lv)?'מבחן, שלב':'שלב'} ${lv}`,d.length?'':'go',go,()=>begin('level',lv));
  $('map').innerHTML='';
  for(let n=1;n<=TOTAL;n++){
   const b=button(n,n<lv?'ok':n===lv?'cur':'',$('map'),()=>begin(n<lv?'again':'level',n));b.disabled=n>lv;
-  b.ariaLabel=`${n%10?'שלב':'מבחן'} ${n}${n<lv?', הושלם':''}`;
+  b.ariaLabel=`${isTest(n)?'מבחן':'שלב'} ${n}${n<lv?', הושלם':''}`;
  }
 }
 
-/* a session: a queue of questions; missed ones come back until answered right */
+/* a session: a queue of questions; a missed one returns once at the end, then in the next levels */
 let ses=null;
 function begin(mode,n=Math.min(st.lv,TOTAL)){
  const now=Date.now(),tasks=mode==='review'?composeReview(st,now):mode==='again'?compose(st,st.lv,now,Math.random,true):compose(st,n,now);
  if(!tasks.length)return home();
- ses={mode,n,q:tasks,done:0,right:0,total:0,missed:new Set(),again:{},test:mode==='level'&&n%10===0&&n<=TOTAL};
+ ses={mode,n,q:tasks,done:0,right:0,total:0,missed:new Set(),test:mode==='level'&&isTest(n)};
  show('play');$('num').textContent=mode==='review'?'↻':n;$('num').ariaLabel=mode==='review'?'חזרה יומית':`שלב ${n}`;
  next();
 }
@@ -137,10 +137,9 @@ function next(){
 }
 function scored(id,ok){ // only the first try of each question counts
  const s=ses,n=s.mode==='level'?s.n:st.lv;
- s.total++;if(ok)s.right++;else{
-  s.missed.add(id);
-  if((s.again[id]=(s.again[id]||0)+1)<=3)s.q.splice(Math.min(2,s.q.length),0,{k:'q',id,easy:true});
- }
+ if(!s.t.easy){s.total++;if(ok)s.right++}
+ else if(ok)return; // right after being told: no proof of memory, the next level will check
+ if(!ok&&!s.missed.has(id)){s.missed.add(id);if(s.q.length)s.q.push({k:'q',id,easy:true})}
  grade(st,id,ok,n,Date.now());save();
 }
 const step=()=>{ses.done++;next()};
@@ -152,7 +151,7 @@ function wait(ms,fn){const me=run;setTimeout(()=>me===run&&fn(),ms)}
 function solved(c,ok){
  busy=true;paint(c);pill(c);$('tray').innerHTML='';$('note').innerHTML='';
  $('ask').replaceChildren(ok?'נכון, ':'זה ',bdi(c.name));explain(c,!ok);
- if(ok){beep(560,.08);beep(840,.14,'sine',.07);wait(1500,step)}
+ if(ok){beep(560,.08);beep(840,.14,'sine',.07);wait(900,step)}
  else button('להמשיך','go',el('div','act',$('note')),step).focus({preventScroll:true});
 }
 
@@ -166,7 +165,7 @@ function meet(t){
 }
 
 function ask(t){
- const c=card(t.id),n=ses.mode==='level'?ses.n:st.lv,q=t.easy?{f:rung(c),k:3}:form(st,c.id,n);
+ const c=card(t.id),q=t.easy?{f:rung(c),k:3}:form(st,c.id);
  let miss=0;
  const wrong=(e,said)=>{
   shake(e);beep(150,.18,'triangle');if(!miss++)scored(c.id,false);
@@ -249,24 +248,24 @@ let tap=null;
 $('body').onclick=e=>ses&&!$('play').hidden&&['q','board'].includes(ses.t?.k)&&tap?.(e);
 
 function finish(){
- const s=ses,me=run,ok=s.right/s.total,passed=!s.test||ok>=PASS,first=s.mode==='level'&&s.n===st.lv;
- if(first&&passed&&st.lv<=TOTAL){st.lv++;save()}
+ const s=ses,me=run,first=s.mode==='level'&&s.n===st.lv;
+ if(first&&st.lv<=TOTAL){st.lv++;save()}
  busy=true;
  const seen=[...new Set(Object.keys(st.it))].filter(id=>card(id).r===(s.t.r||card(s.t.id).r)).map(card);
  cream(seen[0].r);seen.forEach(c=>paint(c));seen.forEach(c=>node(c).style.setProperty('--d',(c.y-(REGIONS[c.r].v[1]-REGIONS[c.r].v[2]/2))/REGIONS[c.r].v[2]+'s'));
- fly(view(REGIONS[seen[0].r].v),()=>{busy=true;seen.slice(0,8).forEach(pill);if(passed){$('stage').classList.add('scan');[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.11))}
-  wait(calm.matches||!passed?700:2100,()=>{
+ fly(view(REGIONS[seen[0].r].v),()=>{busy=true;seen.slice(0,8).forEach(pill);$('stage').classList.add('scan');[523,659,784,1047].forEach((f,i)=>beep(f,.16,'sine',i*.11))
+  wait(calm.matches?700:1200,()=>{
    if(me!==run)return;
    const w=$('stage').offsetWidth,c=$('stage').cloneNode(true);c.className='stage';c.style.cssText=`width:${w}px;transform:scale(${126/w})`;
    c.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.removeAttribute('id');
-   $('clip').replaceChildren(c);$('gem').textContent=$('num').textContent;$('gem').hidden=!passed;
+   $('clip').replaceChildren(c);$('gem').textContent=$('num').textContent;
    show('done');$('bar').firstElementChild.style.transform='scaleX(1)';
-   $('dt').textContent=!passed?'עוד סיבוב אחד לפני שממשיכים':s.mode==='review'?'החזרה היומית הושלמה':s.n===TOTAL&&first?'כל 200 השלבים הושלמו':s.test?'עברת את המבחן':'השלב הושלם';
-   const rest=first&&st.day===today()&&st.fresh>=NEW_PER_DAY&&plan(st.lv).intro.length;
-   $('dp').textContent=`${s.right} מתוך ${s.total} בניסיון ראשון. `+(rest?`נלמדו היום ${st.fresh} שרירים חדשים. שינה עוזרת לקבע אותם, כדאי להמשיך מחר. `:'')+(s.missed.size?'יחזרו בקרוב:':'');
+   $('dt').textContent=s.mode==='review'?'החזרה היומית הושלמה':s.n===TOTAL&&first?'כל 200 השלבים הושלמו':s.test?'המבחן הושלם':'השלב הושלם';
+   const rest=first&&st.day===today()&&st.fresh>=NEW_PER_DAY&&Object.keys(st.it).length<CARDS.length;
+   $('dp').textContent=`${s.right} מתוך ${s.total} בניסיון ראשון. `+(rest?`נלמדו היום ${st.fresh} שרירים חדשים. שינה עוזרת לקבע אותם, כדאי להמשיך מחר. `:'')+(s.missed.size?'יחזרו בשלבים הבאים:':'');
    $('dn').replaceChildren(...[...s.missed].map(id=>bdi(card(id).name)));
    const a=$('da');a.innerHTML='';
-   const on=()=>begin('level',st.lv),go=button(!passed?'לנסות שוב':st.lv>TOTAL?'תרגול חופשי':`לשלב ${st.lv}`,rest?'':'go',a,on),h=button('הגוף שלי',rest?'go':'',a,home);
+   const on=()=>begin('level',st.lv),go=button(st.lv>TOTAL?'תרגול חופשי':`לשלב ${st.lv}`,rest?'':'go',a,on),h=button('הגוף שלי',rest?'go':'',a,home);
    (rest?h:go).focus({preventScroll:true});
   })});
 }

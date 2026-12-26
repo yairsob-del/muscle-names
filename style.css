@@ -80,8 +80,8 @@ dialog::backdrop{background:#1f2e45b0}
 dialog ol{padding-inline-start:20px;margin:12px 0 20px}
 dialog li{margin:8px 0}
 
-.scan::after{content:"";position:absolute;inset:0 0 auto;height:28px;border-bottom:2px solid var(--tag);background:linear-gradient(#fff0,#ffffff30);animation:scan 1s linear 2}
-.scan .on .mu{animation:lit 1s var(--d) 2}
+.scan::after{content:"";position:absolute;inset:0 0 auto;height:28px;border-bottom:2px solid var(--tag);background:linear-gradient(#fff0,#ffffff30);animation:scan 1s linear}
+.scan .on .mu{animation:lit 1s var(--d)}
 @keyframes scan{from{transform:translateY(-28px)}to{transform:translateY(560px)}}
 @keyframes lit{0%,45%,to{filter:none;transform:none}15%{filter:brightness(1.18) saturate(.7);transform:translateY(-3px)}}
 @keyframes fade{from{opacity:0}}
