@@ -1,5 +1,6 @@
 :root{color-scheme:light;--paper:#f2e6d8;--ink:#1d1a17;--tag:#fdf6e3;--navy:#1f2e45;--bone:#ecdfc6;--orange:#dd7f35;--head:"Suez One","Times New Roman",serif;--ease:cubic-bezier(.3,.8,.3,1)}
 *{box-sizing:border-box;min-width:0}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
@@ -35,10 +36,14 @@ h1{flex:1}
 
 #ask{min-height:56px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:0 6px;text-align:center;font-size:17px;font-weight:600;line-height:1.35;padding-top:12px}
 #tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px;padding:8px 0}
-.tag{position:relative;isolation:isolate;height:44px;margin-left:12px;padding:0 10px 0 3px;border:2px solid var(--ink);border-left:0;border-radius:0 8px 8px 0;background:var(--c,var(--tag));font-weight:600;font-size:13.5px;white-space:nowrap;filter:drop-shadow(1px 2px 0 var(--ink));transition:transform .15s var(--ease),filter .15s var(--ease),background-color .3s}
-.tag::before{content:"";position:absolute;z-index:-1;left:0;top:50%;width:31.1px;height:31.1px;margin:-15.55px;background:inherit;border:solid var(--ink);border-width:0 0 2px 2.6px;transform:scaleX(.55) rotate(45deg)}
+/* No filter, transition or overflow here: iOS left stale pieces of removed tags on screen. */
+.tag{position:relative;isolation:isolate;height:44px;padding:0 10px 0 15px;border:0;background:none;font-weight:600;font-size:13.5px;white-space:nowrap}
+.tag::before,.tag::after{content:"";position:absolute;z-index:-1;background:var(--c,var(--tag));border:2px solid var(--ink)}
+.tag::before{left:12px;top:50%;width:31.1px;height:31.1px;margin:-15.55px;border-width:0 0 2px 2.6px;transform:scaleX(.55) rotate(45deg)}
+.tag::after{inset:0 0 0 12px;border-left:0;border-radius:0 8px 8px 0;box-shadow:1px 2px 0 var(--ink)}
 .tag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px}
-.tag[aria-pressed=true]{transform:translate(-2px,-6px);filter:drop-shadow(3px 7px 0 var(--ink))}
+.tag[aria-pressed=true]{transform:translate(-2px,-6px)}
+.tag[aria-pressed=true]::after{box-shadow:3px 7px 0 var(--ink)}
 .chip{height:44px;padding:0 13px;border:2px solid var(--ink);border-radius:8px;background:var(--tag);font-weight:600;font-size:15px;box-shadow:1px 2px 0 var(--ink)}
 .chip:disabled{opacity:.25;box-shadow:none}
 .slots{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:44px}
@@ -83,7 +88,7 @@ dialog li{margin:8px 0}
 .scan::after{content:"";position:absolute;inset:0 0 auto;height:28px;border-bottom:2px solid var(--tag);background:linear-gradient(#fff0,#ffffff30);animation:scan 1s linear}
 .scan .on .mu{animation:lit 1s var(--d)}
 @keyframes scan{from{transform:translateY(-28px)}to{transform:translateY(560px)}}
-@keyframes lit{0%,45%,to{filter:none;transform:none}15%{filter:brightness(1.18) saturate(.7);transform:translateY(-3px)}}
+@keyframes lit{0%,45%,to{transform:none}15%{transform:translateY(-3px)}}
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:scale(1.8)}}
 @keyframes shrink{from{transform:translateY(60px) scale(2.6) rotate(4deg)}}

@@ -67,17 +67,17 @@ function fly(to,then){
   if(p<1)requestAnimationFrame(step);else{busy=false;then?.()}
  };step(t0);
 }
-function labels(){ // spread pills down each side so they never overlap, then draw leader lines
- const H=$('stage').clientHeight,on=items.filter(i=>i.pill);let w='';
- for(const s of'LR'){
-  const col=on.filter(i=>i.c.side===s).sort((a,b)=>a.py-b.py);let last=-99;
-  for(const i of col)last=i.ly=Math.max(i.py,last+31,18);
-  let max=H-18;for(const i of col.reverse()){i.ly=Math.min(i.ly,max);max=i.ly-31}
- }
- for(const i of on){
-  i.pill.style.top=i.ly+'px';
-  const x=i.c.side==='L'?i.pill.offsetWidth+8:$('stage').clientWidth-i.pill.offsetWidth-8;
-  w+=`<path d="M${x},${i.ly}L${i.px},${i.py}"/><circle cx="${i.px}" cy="${i.py}" r="2.5"/>`;
+function labels(){ // put every pill at a side where it hides no open dot, no other pill and not its own muscle point
+ const W=$('stage').clientWidth,H=$('stage').clientHeight,dots=items.filter(i=>i.dot),done=[];let w='';
+ for(const i of items.filter(i=>i.pill).sort((a,b)=>a.py-b.py)){
+  const pw=i.pill.offsetWidth;let best=null;
+  for(const x of[8,W-8-pw])for(let y=18;y<=H-18;y+=4){
+   const over=(p,m)=>p.px>x-m&&p.px<x+pw+m&&p.py>y-14-m&&p.py<y+14+m;
+   const cost=Math.abs(y-i.py)+((x===8)===(i.c.side==='L')?0:60)+(over(i,4)?40:0)+300*dots.filter(d=>over(d,11)).length+1000*done.filter(d=>x<d.x+d.pw&&d.x<x+pw&&Math.abs(y-d.y)<31).length;
+   if(!best||cost<best.cost)best={x,y,pw,cost};
+  }
+  done.push(best);i.pill.style.left=best.x+'px';i.pill.style.top=best.y+'px';
+  w+=`<path d="M${i.px<best.x+pw/2?best.x:best.x+pw},${best.y}L${i.px},${i.py}"/><circle cx="${i.px}" cy="${i.py}" r="2.5"/>`;
  }
  $('wire').innerHTML=w;
 }
@@ -94,7 +94,7 @@ function pill(c){
  let it=items.find(i=>i.c===c);if(!it){it={c};items.push(it);setCam(cam)}
  if(it.pill)return;
  it.dot?.remove();it.dot=null;
- it.pill=el('span','pill',$('over'),c.name);it.pill.style.setProperty('--c',tint(c));it.pill.style[c.side==='L'?'left':'right']='8px';labels();
+ it.pill=el('span','pill',$('over'),c.name);it.pill.style.setProperty('--c',tint(c));labels();
 }
 function shake(e){e.classList.remove('no');void e.offsetWidth;e.classList.add('no')}
 const show=id=>{for(const i of['home','play','done'])$(i).hidden=i!==id;$('stage').hidden=id==='done';
@@ -275,7 +275,7 @@ function finish(){
 let ac,muted=false;try{muted=localStorage['mn-mute']==='1'}catch{}
 function beep(f,d,type='sine',wait=0){
  if(muted)return;
- try{ac??=new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
+ try{ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
 }
 const showMute=()=>{$('wave').setAttribute('d',muted?'m16 9 6 6m0-6-6 6':'M15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11');$('mute').ariaPressed=!muted};
 $('mute').onclick=()=>{muted=!muted;try{localStorage['mn-mute']=muted?'1':'0'}catch{}showMute();beep(560,.1)};showMute();

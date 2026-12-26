@@ -91,13 +91,13 @@ const BX=900;
 const REGIONS={
  face:{t:'פנים וצוואר',v:[0,143,330],m:{Frontalis:[-30,46,'L'],Temporalis:[70,70,'R'],'Orbicularis oculi':[-33,106,'L'],'Zygomaticus major':[45,138,'R'],Masseter:[-64,152,'L'],'Orbicularis oris':[0,176,'R'],Mentalis:[-14,197,'L'],Sternocleidomastoid:[42,228,'R']}},
  chest:{t:'חזה ובטן',v:[0,520,640],m:{Deltoid:[190,345,'R'],'Pectoralis major':[-78,360,'L'],'Serratus anterior':[144,472,'R'],'External oblique':[-108,600,'L'],'Rectus abdominis':[34,645,'R']}},
- arm:{t:'זרוע מלפנים',v:[215,575,470],m:{'Biceps brachii':[194,440,'L'],Brachialis:[230,510,'R'],Brachioradialis:[268,600,'R'],'Pronator teres':[222,578,'L'],'Flexor carpi radialis':[262,672,'R'],'Palmaris longus':[238,668,'L'],'Flexor carpi ulnaris':[215,640,'L']}},
+ arm:{t:'זרוע מלפנים',v:[215,575,470],m:{'Biceps brachii':[194,440,'L'],Brachialis:[228,488,'R'],Brachioradialis:[268,600,'R'],'Pronator teres':[222,578,'L'],'Flexor carpi radialis':[266,702,'R'],'Palmaris longus':[238,668,'L'],'Flexor carpi ulnaris':[215,640,'L']}},
  thigh:{t:'ירך מלפנים',v:[0,935,520],m:{'Tensor fasciae latae':[157,780,'R'],Iliopsoas:[88,800,'R'],Pectineus:[-56,808,'L'],Sartorius:[-86,880,'L'],'Rectus femoris':[122,890,'R'],'Vastus lateralis':[154,990,'R'],'Vastus medialis':[-86,1080,'L'],'Adductor longus':[62,896,'R'],Gracilis:[-36,950,'L']}},
- shin:{t:'שוק מלפנים',v:[0,1360,480],m:{'Tibialis anterior':[109,1290,'R'],'Extensor digitorum longus':[-131,1280,'L'],'Fibularis longus':[144,1340,'R'],Gastrocnemius:[-71,1270,'L'],Soleus:[77,1400,'R']}},
+ shin:{t:'שוק מלפנים',v:[0,1360,480],m:{'Tibialis anterior':[109,1290,'R'],'Extensor digitorum longus':[-133,1278,'L'],'Fibularis longus':[142,1338,'R'],Gastrocnemius:[-71,1270,'L'],Soleus:[77,1400,'R']}},
  back:{t:'גב עליון',v:[BX,490,640],m:{Trapezius:[-42,300,'L'],Deltoid:[190,345,'R'],Infraspinatus:[-116,350,'L'],'Rhomboid major':[62,398,'R'],'Teres major':[136,402,'R'],'Latissimus dorsi':[-100,540,'L']}},
- armback:{t:'זרוע מאחור',v:[BX+215,575,470],m:{'Triceps brachii':[203,450,'L'],Anconeus:[237,576,'L'],'Extensor carpi radialis':[262,560,'R'],'Extensor digitorum':[265,650,'R'],'Extensor carpi ulnaris':[250,694,'R'],'Flexor carpi ulnaris':[218,630,'L']}},
- glutes:{t:'ישבן וירך אחורית',v:[BX,920,570],m:{'Gluteus medius':[118,700,'R'],'Gluteus maximus':[-86,800,'L'],'Biceps femoris':[128,980,'R'],Semitendinosus:[-90,960,'L'],Semimembranosus:[60,1010,'R'],'Adductor magnus':[-30,940,'L']}},
- calf:{t:'שוק מאחור',v:[BX,1340,500],m:{Gastrocnemius:[-82,1260,'L'],Soleus:[74,1376,'R'],Plantaris:[-121,1154,'L'],'Fibularis longus':[144,1320,'R']}},
+ armback:{t:'זרוע מאחור',v:[BX+215,575,470],m:{'Triceps brachii':[203,450,'L'],Anconeus:[238,590,'L'],'Extensor carpi radialis':[262,560,'R'],'Extensor digitorum':[272,732,'R'],'Extensor carpi ulnaris':[250,694,'R'],'Flexor carpi ulnaris':[218,630,'L']}},
+ glutes:{t:'ישבן וירך אחורית',v:[BX,920,570],m:{'Gluteus medius':[118,700,'R'],'Gluteus maximus':[-86,800,'L'],'Biceps femoris':[128,980,'R'],Semitendinosus:[-90,960,'L'],Semimembranosus:[60,1010,'R'],'Adductor magnus':[-26,894,'L']}},
+ calf:{t:'שוק מאחור',v:[BX,1340,500],m:{Gastrocnemius:[-82,1260,'L'],Soleus:[74,1376,'R'],Plantaris:[-121,1154,'L'],'Fibularis longus':[142,1338,'R']}},
 };
 // name -> [what it does, where the name comes from, action codes]. Muscles that share a code are never offered against each other in an action question.
 const FACTS={
