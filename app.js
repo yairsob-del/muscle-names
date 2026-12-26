@@ -33,18 +33,49 @@ $('defs').innerHTML=[...angles].map(a=>`<pattern id="f${a}" width="8" height="8"
 
 /* saved progress */
 const KEY='muscles-v1';
-function load(){
- try{
-  const s=JSON.parse(localStorage[KEY]);
-  if(s.v!==1||!(s.lv>=1&&s.lv<=TOTAL+1)||typeof s.it!=='object')throw 0;
-  for(const[id,q]of Object.entries(s.it))if(!card(id)||!['s','nl','iv','d','i','ok','no'].every(k=>Number.isFinite(q[k])))delete s.it[id];
-  s.lv=Math.floor(s.lv);
-  for(const q of Object.values(s.it))if(!(q.t>=0))q.t=0; // saved before open mistakes were counted
-  return s;
- }catch{return blank()}
+function parse(text){
+ const s=JSON.parse(text);
+ if(s.v!==1||!(s.lv>=1&&s.lv<=TOTAL+1)||!s.it||typeof s.it!=='object')throw 0;
+ for(const[id,q]of Object.entries(s.it))if(!card(id)||!['s','nl','iv','d','i','ok','no'].every(k=>Number.isFinite(q[k])))delete s.it[id];
+ s.lv=Math.floor(s.lv);
+ for(const q of Object.values(s.it))if(!(q.t>=0))q.t=0; // saved before open mistakes were counted
+ return s;
 }
+function load(){try{return parse(localStorage[KEY])}catch{return blank()}}
 let st=blank();
-const save=()=>{try{localStorage[KEY]=JSON.stringify(st)}catch{}};
+const keep=()=>{try{localStorage[KEY]=JSON.stringify(st)}catch{}};
+const save=()=>{st.at=Date.now();keep();push()};
+
+/* On claude.ai the browser may wipe local storage when the app closes, so the viewer's account holds the real copy.
+   Nothing is written there before it was read, and the copy that is further ahead always wins. */
+let doc=null,cloud=window.claude?.use?'wait':'none',linking=false,writing=false,dirty=false;
+const ahead=(a,b)=>a.lv-b.lv||Object.keys(a.it).length-Object.keys(b.it).length||(a.at||0)-(b.at||0);
+const loading=()=>cloud==='wait'&&!Object.keys(st.it).length;
+function status(c){
+ const was=loading();if(c)cloud=c;
+ $('saved').textContent={wait:'טוען את ההתקדמות...',ok:'ההתקדמות נשמרת בחשבון Claude שלך',bad:'אין כרגע שמירה בחשבון, וההתקדמות עלולה להימחק בסגירה. מנסה שוב...',none:''}[cloud];
+ if(was&&!loading()&&!$('home').hidden)home();
+}
+async function link(){
+ if(cloud==='none'||linking)return;linking=true;doc=null;
+ try{
+  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]),id=await user.id();if(!id)throw 0;
+  const d=db.doc(`data/users/${id}/progress`),snap=await d.get();if(snap.metadata?.fromCache)throw 0;
+  let old=null;if(snap.exists)try{old=parse(snap.data().json)}catch{}
+  if(old&&ahead(old,st)>0){st=old;dirty=false;keep();home()}else if(old?ahead(st,old)>0:Object.keys(st.it).length)dirty=true;
+  doc=d;status('ok');if(dirty)push();
+ }catch{status('bad');setTimeout(link,15000)}
+ linking=false;
+}
+async function push(){
+ dirty=true;if(!doc||writing)return;writing=true;
+ while(dirty&&doc){
+  dirty=false;
+  try{await doc.set({json:JSON.stringify(st),lv:st.lv});if(cloud!=='ok')status('ok')}
+  catch{dirty=true;status('bad');await new Promise(r=>setTimeout(r,5000))}
+ }
+ writing=false;
+}
 const today=()=>new Date().toDateString();
 
 /* stage */
@@ -112,9 +143,10 @@ function home(){
  const go=$('go');go.innerHTML='';
  if(d.length)button(`חזרה יומית, ${d.length===1?'שריר אחד':d.length+' שרירים'}`,'go',go,()=>begin('review'));
  button(lv>TOTAL?'תרגול חופשי':lv===1?'להתחיל בשלב 1':`${isTest(lv)?'מבחן, שלב':'שלב'} ${lv}`,d.length?'':'go',go,()=>begin('level',lv));
+ if(loading())for(const b of go.children){b.disabled=true;b.textContent='טוען את ההתקדמות...'}
  $('map').innerHTML='';
  for(let n=1;n<=TOTAL;n++){
-  const b=button(n,n<lv?'ok':n===lv?'cur':'',$('map'),()=>begin(n<lv?'again':'level',n));b.disabled=n>lv;
+  const b=button(n,n<lv?'ok':n===lv?'cur':'',$('map'),()=>begin(n<lv?'again':'level',n));b.disabled=n>lv||loading();
   b.ariaLabel=`${isTest(n)?'מבחן':'שלב'} ${n}${n<lv?', הושלם':''}`;
  }
 }
@@ -283,8 +315,8 @@ $('mute').onclick=()=>{muted=!muted;try{localStorage['mn-mute']=muted?'1':'0'}ca
 $('exit').onclick=home;
 $('help').onclick=()=>$('how').showModal();
 new ResizeObserver(()=>{if(cam&&!$('stage').hidden){setCam(cam);labels()}}).observe($('stage'));
-addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').hidden)home()}); // a new day may have started
-st=load();home();
+addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!$('home').hidden)home();link()}); // a new day, or progress from another device
+st=load();home();status();link();setTimeout(()=>cloud==='wait'&&status('bad'),10000);
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&(location.hostname.endsWith('.github.io')||location.hash==='#sw'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 

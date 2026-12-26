@@ -61,7 +61,9 @@ h1{flex:1}
 
 #home .sum{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:20px 0 16px;font-size:14px;line-height:1.4}
 #home .sum b{display:block;font:400 22px/1.25 var(--head)}
-#home .act{margin-bottom:28px}
+#home .act{margin-bottom:12px}
+#saved{margin:0 0 20px;font-size:13px;text-align:center;color:#5c4f43}
+.act button:disabled{opacity:.55;cursor:default}
 #map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}
 #map button{aspect-ratio:1;padding:0;border:2px solid #b9a894;border-radius:7px;background:none;color:#6b5d50;font-size:12px;font-variant-numeric:tabular-nums}
 #map button:nth-child(10n){border-radius:50%}
