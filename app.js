@@ -185,7 +185,7 @@ function wait(ms,fn){const me=run;setTimeout(()=>me===run&&fn(),ms)}
 function solved(c,ok){
  busy=true;paint(c);pill(c);$('tray').innerHTML='';$('note').innerHTML='';
  $('ask').replaceChildren(ok?'נכון, ':'זה ',bdi(c.name));explain(c,!ok);
- if(ok){beep(560,.08);beep(840,.14,'sine',.07);wait(900,step)}
+ if(ok){beep(560,.08);beep(840,.14,'sine',.07);wait(1400,step)}
  else button('להמשיך','go',el('div','act',$('note')),step).focus({preventScroll:true});
 }
 
