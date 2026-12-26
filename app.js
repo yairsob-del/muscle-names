@@ -142,6 +142,7 @@ function scored(id,ok){ // only the first try of each question counts
  if(!ok&&!s.missed.has(id)){s.missed.add(id);if(s.q.length)s.q.push({k:'q',id,easy:true})}
  grade(st,id,ok,n,Date.now());save();
 }
+const mixed=(c,o)=>confuse(st,c.id,o.id,ses.mode==='level'?ses.n:st.lv);
 const step=()=>{ses.done++;next()};
 function explain(c,full){
  const p=el('p','',$('note'));p.append(c.act);
@@ -167,8 +168,8 @@ function meet(t){
 function ask(t){
  const c=card(t.id),q=t.easy?{f:rung(c),k:3}:form(st,c.id);
  let miss=0;
- const wrong=(e,said)=>{
-  shake(e);beep(150,.18,'triangle');if(!miss++)scored(c.id,false);
+ const wrong=(e,said,o)=>{
+  shake(e);beep(150,.18,'triangle');if(o)mixed(c,o);if(!miss++)scored(c.id,false);
   $('note').innerHTML='';if(said)el('p','',$('note')).append('זה ',bdi(said),miss<2?'. ננסה שוב':'');
   return miss>=2;
  };
@@ -181,7 +182,7 @@ function ask(t){
   const hit=(o,e)=>{
    if(busy)return;if(o===c)return right();
    const it=items.find(i=>i.c===o);it?.dot?.classList.add('bad');
-   if(wrong(e,o.name))reveal();
+   if(wrong(e,o.name,o))reveal();
   };
   items.forEach((it,i)=>{it.dot.ariaLabel=`נקודה ${i+1}`;it.dot.onclick=()=>hit(it.c,it.dot)});
   tap=e=>{ // a finger is wider than a thin muscle: the target also wins within 12 px
@@ -201,7 +202,7 @@ function ask(t){
     if(busy)return;
     if(o===c){if(q.f==='action'){const me=run;cream(c.r);paint(c);fly(view(REGIONS[c.r].v),()=>me===run&&right());return}return right()}
     b.style.setProperty('--c','#f68c7d');
-    if(wrong(b,q.f==='name'?'':o.name))for(const x of $('tray').children)if(x.textContent===c.name)x.style.setProperty('--c',tint(c));
+    if(wrong(b,q.f==='name'?'':o.name,o))for(const x of $('tray').children)if(x.textContent===c.name)x.style.setProperty('--c',tint(c));
     if(miss<2&&q.f==='action'){$('note').innerHTML='';el('p','',$('note')).append(bdi(o.name),` ${o.act}`)}
    };
   }
@@ -233,7 +234,7 @@ function board(t){ // the original round: place every name you know in this regi
   if(!picked){shake($('tray'));return}
   const p=picked,b=[...$('tray').children].find(b=>b.textContent===p.name);pick(null);
   if(o!==p){
-   shake(e||b);shake(b);beep(150,.18,'triangle');if(!miss[p.id])scored(p.id,false);
+   shake(e||b);shake(b);beep(150,.18,'triangle');mixed(p,o);if(!miss[p.id])scored(p.id,false);
    if((miss[p.id]=(miss[p.id]||0)+1)>=2){paint(p);b.style.setProperty('--c',tint(p))}
    return;
   }
