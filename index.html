@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muscle Names</title>
+<meta name="claude:search" content="A Hebrew learning app for the Latin names of muscles. 200 levels, each adding at most one muscle, with spaced repetition: tap the muscle, choose the name, match the action, build the name from parts. An illustrated body fills with colour as muscles are learned. Also: anatomy trainer, muscle quiz.">
+<meta name="theme-color" content="#f2e6d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muscles">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Suez+One&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+<div id="app">
+ <header id="top">
+  <button class="ic" id="help" aria-label="איך זה עובד"><svg viewBox="0 0 24 24"><path d="M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 18v.01"/></svg></button>
+  <button class="ic" id="exit" aria-label="חזרה לגוף שלי" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h1 id="h1"><bdi>Muscle Names</bdi></h1>
+  <span id="num" hidden></span><div id="bar" role="progressbar" aria-label="התקדמות בשלב" hidden><i></i></div>
+  <button class="ic" id="mute" aria-label="צליל"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="wave"/></svg></button>
+ </header>
+ <div class="stage" id="stage" dir="ltr"><svg id="body" aria-hidden="true"></svg><svg class="wire" id="wire" aria-hidden="true"></svg><div id="over"></div></div>
+ <main id="play" hidden>
+  <div id="ask" role="status"></div>
+  <div id="tray" dir="ltr"></div>
+  <div id="note"></div>
+ </main>
+ <main id="home">
+  <div class="sum"><span><b id="s1"></b>שרירים נלמדו</span><span><b id="s2"></b>זכורים היטב</span><span><b id="s3"></b>לחזרה היום</span></div>
+  <div class="act" id="go"></div>
+  <h2>השלבים</h2>
+  <div id="map"></div>
+ </main>
+ <main id="done" hidden>
+  <div id="snap" dir="ltr"><div class="clip" id="clip" inert></div><span id="gem"></span></div>
+  <h2 id="dt"></h2><p id="dp"></p><div class="names" id="dn"></div>
+  <div class="act" id="da"></div>
+ </main>
+</div>
+<dialog id="how" aria-labelledby="howt"><h2 id="howt">איך זה עובד</h2><ol><li>כל שלב מוסיף שריר חדש אחד לכל היותר, וחוזר על קודמים</li><li>שריר שזוכרים חוזר במרווחים הולכים וגדלים. שריר שמתבלבלים בו חוזר מהר</li><li>השאלות מתקשות לאט: לזהות, לבחור שם, להתאים פעולה, להרכיב את השם, ולמצוא בלי נקודות</li><li>כל שלב עשירי הוא מבחן. עוברים עם 80%</li><li>כדאי ללמוד קצת בכל יום. הגוף במסך הבית נצבע ככל שהזיכרון מתחזק</li></ol><form method="dialog" class="act"><button>הבנתי</button></form></dialog>
+<script src="data.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+:root{color-scheme:light;--paper:#f2e6d8;--ink:#1d1a17;--tag:#fdf6e3;--navy:#1f2e45;--bone:#ecdfc6;--orange:#dd7f35;--head:"Suez One","Times New Roman",serif;--ease:cubic-bezier(.3,.8,.3,1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+[hidden]{display:none!important}
+#app{--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);width:max(260px,min(100vw,460px,(100dvh - var(--st) - var(--sb) - 350px)*5/6 + 24px));min-height:100dvh;margin:auto;padding:calc(var(--st) + 4px) 12px calc(var(--sb) + 16px)}
+header{display:flex;align-items:center;gap:12px;height:56px}
+h1,h2{font:400 20px/1.25 var(--head);margin:0}
+h1{flex:1}
+.ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:1px 2px 0 var(--ink)}
+.ic:active{transform:translate(1px,2px);box-shadow:none}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#num{min-width:44px;height:40px;padding:0 6px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:8px;background:#d9ccbd;font:400 17px var(--head)}
+#bar{flex:1;height:16px;border:2px solid var(--ink);border-radius:99px;background:var(--tag);overflow:hidden}
+#bar i{display:block;height:100%;background:#48b873;transform-origin:right;transform:scaleX(0);transition:transform .4s var(--ease)}
+
+.stage{position:relative;aspect-ratio:5/6;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:2px 4px 0 var(--ink);
+ background:repeating-linear-gradient(#41536f 0 1px,#0000 1px 16px) 6px 0/6px 100% no-repeat,repeating-linear-gradient(#41536f 0 1px,#0000 1px 16px) calc(100% - 6px) 0/6px 100% no-repeat,var(--navy)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%}
+.base{fill:#33445f;stroke:#16223a;stroke-width:2}
+.mu{fill:#465975;stroke:#16223a;stroke-width:2;stroke-linejoin:round;transition:fill .35s}
+.hole{fill:var(--navy);stroke:#16223a;stroke-width:2}
+.fib,.ln{fill:none;pointer-events:none}
+.ln{stroke:#16223a;stroke-width:1.6;stroke-linecap:round}
+.on .mu{fill:var(--c,var(--bone));cursor:pointer}
+.scan .on .mu,.home .mu{cursor:default}
+.wire{pointer-events:none}
+.wire path{stroke:var(--tag);stroke-width:1.5;fill:none}
+.wire circle{fill:var(--tag)}
+.dot{position:absolute;width:34px;height:34px;margin:-17px;padding:0;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.dot::before{content:"";width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(var(--ink) 0 2.5px,var(--tag) 3.2px);box-shadow:1px 2px 0 var(--ink)}
+.dot.bad::before{background:radial-gradient(var(--ink) 0 2.5px,#f68c7d 3.2px)}
+.pill{position:absolute;padding:3px 10px;border:2px solid var(--ink);border-radius:99px;background:var(--c);font-weight:600;font-size:13px;line-height:18px;white-space:nowrap;transform:translateY(-50%);box-shadow:1px 2px 0 var(--ink);animation:fade .4s var(--ease);pointer-events:none}
+
+#ask{min-height:56px;display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:0 6px;text-align:center;font-size:17px;font-weight:600;line-height:1.35;padding-top:12px}
+#tray{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 4px;padding:8px 0}
+.tag{position:relative;isolation:isolate;height:44px;margin-left:12px;padding:0 10px 0 3px;border:2px solid var(--ink);border-left:0;border-radius:0 8px 8px 0;background:var(--c,var(--tag));font-weight:600;font-size:13.5px;white-space:nowrap;filter:drop-shadow(1px 2px 0 var(--ink));transition:transform .15s var(--ease),filter .15s var(--ease),background-color .3s}
+.tag::before{content:"";position:absolute;z-index:-1;left:0;top:50%;width:31.1px;height:31.1px;margin:-15.55px;background:inherit;border:solid var(--ink);border-width:0 0 2px 2.6px;transform:scaleX(.55) rotate(45deg)}
+.tag i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px}
+.tag[aria-pressed=true]{transform:translate(-2px,-6px);filter:drop-shadow(3px 7px 0 var(--ink))}
+.chip{height:44px;padding:0 13px;border:2px solid var(--ink);border-radius:8px;background:var(--tag);font-weight:600;font-size:15px;box-shadow:1px 2px 0 var(--ink)}
+.chip:disabled{opacity:.25;box-shadow:none}
+.slots{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:44px}
+.slots .chip{background:#fff}
+.gap{width:52px;height:44px;border:2px dashed #8b7d6d;border-radius:8px}
+#note{text-align:center}
+#note p{margin:0 0 8px;line-height:1.4}
+#note .hook{font-size:14px;color:#5c4f43;margin-bottom:12px}
+.no{animation:no .35s}
+
+.act{display:grid;gap:12px}
+.act button{min-height:50px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);box-shadow:2px 3px 0 var(--ink);font:400 17px var(--head)}
+.act button:active{transform:translate(2px,3px);box-shadow:none}
+.act .go{background:var(--orange)}
+
+#home .sum{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px;margin:20px 0 16px;font-size:14px;line-height:1.4}
+#home .sum b{display:block;font:400 22px/1.25 var(--head)}
+#home .act{margin-bottom:28px}
+#map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:12px}
+#map button{aspect-ratio:1;padding:0;border:2px solid #b9a894;border-radius:7px;background:none;color:#6b5d50;font-size:12px;font-variant-numeric:tabular-nums}
+#map button:nth-child(10n){border-radius:50%}
+#map .ok{background:#8ed6a9;border-color:var(--ink);color:var(--ink)}
+#map .cur{background:var(--orange);border-color:var(--ink);color:var(--ink);font-weight:600}
+#map button:disabled{cursor:default}
+
+#done{text-align:center;padding-top:5vh}
+#snap{position:relative;width:132px;height:208px;margin:0 auto 24px;border:3px solid var(--ink);border-radius:10px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);rotate:-4deg;animation:shrink .7s var(--ease)}
+#clip{position:absolute;inset:0;overflow:hidden;border-radius:7px}
+#snap .stage{transform-origin:0 0;border:0;border-radius:0;box-shadow:none}
+#gem{position:absolute;right:-24px;bottom:-14px;width:54px;height:54px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:12px;background:#48b873;box-shadow:inset 5px 5px 0 #8fe0ab,inset -5px -5px 0 #23804a,2px 3px 0 var(--ink);font:400 20px var(--head);rotate:8deg;animation:pop .35s .7s var(--ease) backwards}
+#done h2{font-size:26px;margin-bottom:8px;text-wrap:balance}
+#done p{margin:0 0 20px;text-wrap:balance}
+#dn{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:24px}
+#dn:empty{display:none}
+#dn bdi{padding:2px 10px;border:2px solid var(--ink);border-radius:99px;background:var(--tag);font-size:14px;font-weight:600}
+
+dialog{width:min(380px,calc(100vw - 32px));max-height:80dvh;border:2px solid var(--ink);border-radius:12px;background:var(--paper);color:var(--ink);padding:20px;box-shadow:3px 5px 0 var(--ink)}
+dialog::backdrop{background:#1f2e45b0}
+dialog ol{padding-inline-start:20px;margin:12px 0 20px}
+dialog li{margin:8px 0}
+
+.scan::after{content:"";position:absolute;inset:0 0 auto;height:28px;border-bottom:2px solid var(--tag);background:linear-gradient(#fff0,#ffffff30);animation:scan 1s linear 2}
+.scan .on .mu{animation:lit 1s var(--d) 2}
+@keyframes scan{from{transform:translateY(-28px)}to{transform:translateY(560px)}}
+@keyframes lit{0%,45%,to{filter:none;transform:none}15%{filter:brightness(1.18) saturate(.7);transform:translateY(-3px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(1.8)}}
+@keyframes shrink{from{transform:translateY(60px) scale(2.6) rotate(4deg)}}
+@keyframes no{25%{translate:-6px}50%{translate:5px}75%{translate:-3px}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
