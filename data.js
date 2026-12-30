@@ -156,4 +156,97 @@ const FACTS={
 // Teaching order: big familiar muscles first, thin look-alikes last, second views of a known muscle in between.
 const CARDS=`chest|Pectoralis major,chest|Deltoid,chest|Rectus abdominis,arm|Biceps brachii,chest|External oblique,back|Trapezius,back|Latissimus dorsi,armback|Triceps brachii,glutes|Gluteus maximus,back|Deltoid,thigh|Rectus femoris,thigh|Sartorius,calf|Gastrocnemius,thigh|Vastus lateralis,thigh|Vastus medialis,calf|Soleus,shin|Tibialis anterior,chest|Serratus anterior,arm|Brachialis,glutes|Biceps femoris,glutes|Semitendinosus,face|Masseter,face|Frontalis,glutes|Gluteus medius,glutes|Semimembranosus,face|Sternocleidomastoid,face|Temporalis,face|Orbicularis oculi,back|Infraspinatus,back|Teres major,face|Orbicularis oris,face|Zygomaticus major,thigh|Adductor longus,thigh|Gracilis,back|Rhomboid major,shin|Gastrocnemius,shin|Fibularis longus,thigh|Tensor fasciae latae,shin|Soleus,arm|Brachioradialis,shin|Extensor digitorum longus,calf|Fibularis longus,thigh|Iliopsoas,arm|Pronator teres,thigh|Pectineus,armback|Anconeus,arm|Flexor carpi radialis,armback|Extensor digitorum,arm|Flexor carpi ulnaris,armback|Extensor carpi radialis,calf|Plantaris,armback|Extensor carpi ulnaris,arm|Palmaris longus,glutes|Adductor magnus,armback|Flexor carpi ulnaris,face|Mentalis`
  .split(',').map(s=>{const[r,name]=s.split('|'),R=REGIONS[r],[x,y,side]=R.m[name],back=R.v[0]>=BX;return{id:s,r,name,key:(back?'B':'F')+name,wx:x+(back?BX:0),x,y,side,back,act:FACTS[name][0],hook:FACTS[name][1],codes:FACTS[name][2].split(' ')}});
-if(typeof module!=='undefined')module.exports={REGIONS,CARDS,FACTS};
+// Side drawings, each one alone at its own x, never mirrored. They all face right, except the inner leg.
+const PANELS={
+ face:{x:-3000,shapes:[
+  ['','b','-20,0 40,6 78,36 90,70 88,88 94,100 112,128 110,138 96,142 98,152 102,160 97,166 100,174 96,184 88,190 90,204 82,218 60,222 30,214 8,204 6,240 20,310! -120,310! -88,262 -76,210 -84,170 -100,120 -98,70 -70,20'],
+  ['Trapezius','m','-82,166! -64,160 -50,200 -48,250 -56,309! -119,309! -88,262 -76,212',70],
+  ['Sternocleidomastoid','m','-26,136 -8,134 0,170 10,230 18,306! -8,306! -16,250 -30,186',80],
+  ['Temporalis','m','-52,66 -32,36 8,28 38,46 46,76 36,102 22,114! 6,102 -20,98 -44,88',70],
+  ['Frontalis','m','46,12 76,36 88,66 85,80 70,78 54,64 42,36',80],
+  ['Masseter','m','14,124! 42,126 40,160 26,200 4,194 2,170 6,146',100],
+  ['Zygomaticus major','m','28,122! 42,117! 70,142 90,156! 80,163! 52,146',30],
+  ['Orbicularis oculi','m','e 66,95 19,19',null,'e 68,95 13,13'],
+  ['','h','e 72,95 8,5'],
+  ['Orbicularis oris','m','80,150 96,148 101,160 96,166 99,174 94,183 82,181 74,166',null,'80,166 97,166!'],
+  ['Mentalis','m','78,190 88,191 89,204 81,216 70,210 72,196',90],
+  ['','b','e -8,112 13,22'],
+ ]},
+ trunk:{x:-4000,shapes:[
+  ['','b','-40,180! 30,190! 44,250 76,290 108,340 122,390 112,440 104,500 102,570 104,640 96,720 84,780 90,890! -112,890! -130,820 -122,760 -92,700 -70,640 -72,580 -92,500 -118,420 -122,350 -100,290 -62,250'],
+  ['Trapezius','m','-60,252 -40,212 -28,262 -36,300 -68,330 -94,410 -108,436! -118,350 -98,290',60],
+  ['Infraspinatus','m','-94,330 -60,316 -40,340 -48,370 -82,394 -102,384',150],
+  ['Teres major','m','-100,398! -56,376 -30,376 -30,400! -64,420 -96,432',165],
+  ['Pectoralis major','m','14,300 50,272 82,300 110,344 120,390 104,420 70,420 44,394 22,372',165],
+  ['Serratus anterior','m','-18,400! 10,392 44,402 62,428! 44,440! 58,462! 36,472! 46,496! 20,504! 26,528! -14,540! -18,480',25],
+  ['Rectus abdominis','m','92,430 106,440 103,500 101,570 103,640 95,716 84,756! 84,690 82,600 84,520 82,460',90,'83,490 104,490!|82,550 102,550!|82,612 103,612!'],
+  ['Gluteus medius','m','-60,692! 0,698 40,716 20,760 -10,808! -50,780 -84,738',70],
+  ['Gluteus maximus','m','-88,712 -80,742 -48,784 -10,812 -14,889! -111,889! -128,820 -121,760',40],
+  ['','m','44,716! 66,726 62,800 40,889! 10,889! -4,812! 22,766',85],
+  ['Latissimus dorsi','m','-34,400! -20,410 -24,480 -40,560 -62,640 -78,664! -70,600 -88,510 -112,436! -84,428',110],
+  ['External oblique','m','60,440! 78,470 80,540 78,620 80,700 62,716! 10,694 -58,684! -42,600 -20,546! 30,532! 50,500! 64,468!',45],
+  ['','b','e -6,344 40,46'],['','h','e -6,344 27,32'],
+ ]},
+ arm:{x:-5000,shapes:[
+  ['','b','-52,300 -20,272 30,276 58,310 64,370 60,440 55,500 58,560 47,640 32,720 24,780! -20,780! -31,700 -45,620 -48,550 -56,470 -64,380'],
+  ['','b','c 26,806 42,856 17'],
+  ['','b','-22,774 24,774 34,820 30,870 14,924 -10,928 -26,880 -28,820'],
+  ['Triceps brachii','m','-57,372 -24,428 -4,480 -14,520 -34,548! -47,540 -55,470 -63,400',85],
+  ['Brachialis','m','4,482! 22,446 38,470 34,520 14,532! 0,510',80],
+  ['Biceps brachii','m','56,372 63,410 59,470 53,520 40,534! 36,500 38,462 26,442 38,410',95],
+  ['Deltoid','m','-50,306 -20,278 30,280 55,312 54,370 30,430 4,482! -22,430 -52,372',90],
+  ['Extensor carpi ulnaris','m','-30,552! -26,602 -16,670 -12,744! -21,744! -32,690 -44,612 -41,570',82],
+  ['Extensor digitorum','m','-20,536! -8,590 2,660 4,744! -10,744! -14,670 -26,600 -28,550',82],
+  ['Extensor carpi radialis','m','-12,508! 4,552 18,602 23,660 17,744! 6,744! 3,670 -8,600 -19,536',85],
+  ['Brachioradialis','m','-6,500! 12,526 36,536 55,554 54,594 43,650 28,744! 19,744! 25,670 18,600 2,548',100],
+ ]},
+ leg:{x:-6000,shapes:[
+  ['','b','-60,690 40,690 84,720 92,800 90,900 80,1000 66,1080 64,1130 66,1170 50,1210 53,1290 43,1380 30,1470 28,1510! -30,1510! -34,1460 -52,1390 -82,1310 -88,1250 -76,1190 -58,1140 -62,1080 -78,1000 -94,920 -112,860 -130,810 -124,750 -96,706'],
+  ['','b','-36,1500 28,1500 60,1530 110,1552 124,1570 110,1582 -44,1582 -54,1556 -44,1524'],
+  ['Gluteus medius','m','-72,694! 0,692 36,704 22,750 -6,802! -50,772 -88,730',70],
+  ['Semitendinosus','m','-72,892! -34,914 -44,980 -42,1060 -50,1120 -58,1132! -62,1070 -78,990 -92,920',85],
+  ['Biceps femoris','m','-34,906! -6,900 -6,990 -5,1080 -2,1160 6,1204! -10,1200! -28,1130 -42,1040 -44,960',82],
+  ['Gluteus maximus','m','-94,708 -84,736 -48,778 -6,808 -8,870 -30,912! -70,892 -112,862 -130,810 -122,752',40],
+  ['','m','2,836! 20,902 14,1000 10,1110 18,1194! 4,1194! -4,1100 -5,980 -7,880',90],
+  ['Vastus lateralis','m','58,800 68,880 62,970 53,1060 45,1120 22,1112 13,1040 18,960 21,900 42,862',100],
+  ['Rectus femoris','m','72,722! 90,780 90,890 80,990 65,1084 57,1118! 54,1060 64,960 68,880 60,790',95],
+  ['Tensor fasciae latae','m','42,702! 68,716 64,790 44,862! 20,902! 6,830 20,762',85],
+  ['','b','e 55,1146 13,24'],
+  ['Gastrocnemius','m','-54,1146 -34,1150 -24,1200 -26,1280 -38,1340! -62,1362! -82,1312 -88,1250 -76,1188',85],
+  ['Soleus','m','-22,1214! -10,1260 -8,1340 -16,1420 -26,1480! -36,1450 -51,1390 -61,1364! -37,1342 -25,1284',88],
+  ['Fibularis longus','m','-5,1204! 9,1216 11,1290 1,1390 -13,1480 -19,1506! -27,1490 -15,1420 -6,1340 -9,1260',95],
+  ['Extensor digitorum longus','m','12,1206! 24,1240 26,1310 17,1400 13,1506! 0,1506! 2,1400 12,1300',94],
+  ['Tibialis anterior','m','26,1204! 48,1214 53,1290 43,1380 29,1470 27,1508! 15,1506! 19,1410 28,1310',96],
+ ]},
+ inner:{x:-7000,shapes:[
+  ['','b','60,690 -40,690 -84,720 -92,800 -90,900 -80,1000 -66,1080 -64,1130 -66,1170 -50,1210 -53,1290 -43,1380 -30,1470 -28,1510! 30,1510! 34,1460 52,1390 82,1310 88,1250 76,1190 58,1140 62,1080 78,1000 94,920 112,860 130,810 124,750 96,706'],
+  ['','b','36,1500 -28,1500 -60,1530 -110,1552 -124,1570 -110,1582 44,1582 54,1556 44,1524'],
+  ['Gluteus maximus','m','62,740 98,712 124,752 130,810 110,862 84,884! 62,850 56,790',140],
+  ['Adductor magnus','m','26,800 58,830 62,920 52,1010 38,1064! 36,990 36,890',100],
+  ['Semitendinosus','m','82,882! 106,874 90,980 70,1070 54,1140 36,1164! 56,1080 74,990',100],
+  ['Semimembranosus','m','60,866 82,884 72,990 55,1080 40,1146 18,1178! 30,1110 40,1050 54,980',100],
+  ['Rectus femoris','m','-70,744! -90,800 -90,890 -80,990 -65,1084 -57,1118! -56,1040 -66,950 -72,860',85],
+  ['Vastus medialis','m','-62,950 -56,1040 -54,1106 -44,1136 -26,1120 -16,1060 -26,980 -46,900',110],
+  ['Adductor longus','m','-38,790! -8,796 10,860 2,964! -20,920 -46,850',60],
+  ['Gracilis','m','-6,788! 26,790 36,900 36,1010 28,1110 10,1172 -8,1206! 4,1140 16,1060 10,960 10,870',88],
+  ['Sartorius','m','-66,740! -48,742! -42,850 -14,960 12,1060 16,1130 -8,1198! -26,1202! -4,1130 -8,1060 -34,970 -60,860',75],
+  ['','b','e -57,1146 13,24'],
+  ['Soleus','m','-14,1230! 4,1250 8,1294 24,1356 51,1374! 48,1400 36,1450 28,1480! 8,1440 -8,1380 -16,1300',85],
+  ['Gastrocnemius','m','54,1146 32,1150 8,1200 6,1290 24,1352! 52,1370! 82,1312 88,1250 76,1188',95],
+  ['','b','-40,1204 -20,1208 -20,1300 -14,1400 -6,1490 -18,1494 -30,1400 -38,1300'],
+  ['Tibialis anterior','m','-50,1212! -53,1290 -43,1380 -30,1470 -27,1508! -17,1504! -27,1400 -36,1300 -40,1216!',85],
+ ]},
+};
+// p: the drawing. v and m as in REGIONS, in the drawing's own coordinates.
+const SIDES={
+ sFace:{p:'face',v:[-4,154,350],m:{Frontalis:[70,48,'R'],Temporalis:[0,64,'L'],'Orbicularis oculi':[58,108,'R'],'Zygomaticus major':[62,143,'R'],Masseter:[22,176,'L'],'Orbicularis oris':[84,172,'R'],Mentalis:[81,204,'R'],Sternocleidomastoid:[-8,220,'R'],Trapezius:[-68,250,'L']}},
+ sTrunk:{p:'trunk',v:[-4,540,680],m:{Trapezius:[-90,320,'L'],Infraspinatus:[-72,354,'L'],'Teres major':[-62,398,'L'],'Latissimus dorsi':[-58,530,'L'],'Pectoralis major':[84,360,'R'],'Serratus anterior':[14,470,'R'],'External oblique':[24,620,'R'],'Rectus abdominis':[94,580,'R'],'Gluteus medius':[-24,740,'R'],'Gluteus maximus':[-80,820,'L']}},
+ sArm:{p:'arm',v:[0,520,540],m:{Deltoid:[2,350,'L'],'Triceps brachii':[-38,460,'L'],'Biceps brachii':[50,450,'R'],Brachialis:[18,494,'R'],Brachioradialis:[38,590,'R'],'Extensor carpi radialis':[14,660,'R'],'Extensor digitorum':[-8,640,'L'],'Extensor carpi ulnaris':[-32,630,'L']}},
+ sThigh:{p:'leg',v:[-10,930,540],m:{'Gluteus medius':[-30,730,'L'],'Gluteus maximus':[-76,820,'L'],'Tensor fasciae latae':[38,800,'R'],'Rectus femoris':[78,880,'R'],'Vastus lateralis':[38,980,'R'],'Biceps femoris':[-22,1000,'R'],Semitendinosus:[-62,960,'L']}},
+ sShin:{p:'leg',v:[0,1350,500],m:{Gastrocnemius:[-58,1240,'L'],Soleus:[-26,1390,'L'],'Fibularis longus':[1,1300,'L'],'Extensor digitorum longus':[16,1330,'R'],'Tibialis anterior':[38,1290,'R']}},
+ iThigh:{p:'inner',v:[10,940,540],m:{'Gluteus maximus':[96,800,'R'],'Adductor magnus':[50,890,'R'],Semitendinosus:[88,950,'R'],Semimembranosus:[55,1040,'R'],Gracilis:[25,960,'R'],'Adductor longus':[-14,850,'L'],Sartorius:[-28,950,'L'],'Rectus femoris':[-80,900,'L'],'Vastus medialis':[-36,1050,'L']}},
+ iShin:{p:'inner',v:[0,1350,500],m:{Gastrocnemius:[52,1250,'R'],Soleus:[14,1390,'R'],'Tibialis anterior':[-42,1330,'L']}},
+};
+const ALTS=Object.entries(SIDES).flatMap(([r,R])=>Object.entries(R.m).map(([name,[x,y,side]])=>({id:r+'|'+name,r,name,alt:true,key:R.p+name,wx:x+PANELS[R.p].x,x,y,side,act:FACTS[name][0],hook:FACTS[name][1],codes:FACTS[name][2].split(' ')})));
+const regionOf=r=>REGIONS[r]||SIDES[r],viewOf=r=>{const R=regionOf(r),[x,y,h]=R.v;return[x+(R.p?PANELS[R.p].x:0),y,h]};
+if(typeof module!=='undefined')module.exports={REGIONS,CARDS,FACTS,PANELS,SIDES,ALTS,regionOf,viewOf};

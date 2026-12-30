@@ -19,16 +19,16 @@ function curve(p,closed){
 }
 const lines=s=>s.split('|').map(q=>q[0]==='e'?toPath(q):curve(q.split(' ').map(r=>{const[x,y]=nums(r);return{x,y,c:r.endsWith('!')}}))).join('');
 const angles=new Set();
-function figure(shapes,side,x){
- return`<g transform="translate(${x})">${side==='B'?'<rect class="behind" x="-450" y="-2000" width="4000" height="6000"/>':''}<text class="cap" y="-62">${side==='B'?'מאחור':'מלפנים'}</text>`+shapes.map(([name,k,pts,ang,ln])=>{
+function figure(shapes,side,x,one){ // one: a side drawing, not mirrored
+ return`<g transform="translate(${x})">${side==='B'?'<rect class="behind" x="-450" y="-2000" width="4000" height="6000"/>':''}${one?'':`<text class="cap" y="-62">${side==='B'?'מאחור':'מלפנים'}</text>`}`+shapes.map(([name,k,pts,ang,ln])=>{
   const d=pts.split('|').map(toPath).join(''),cls={b:'base',m:'mu',h:'hole'}[k];
   if(ang!=null)angles.add(ang);
   const half=`<path class="${cls}" d="${d}"/>`+(ang!=null?`<path class="fib" d="${d}" style="fill:url(#f${ang})"/>`:'')+(ln?`<path class="ln" d="${lines(ln)}"/>`:'');
-  const mid=pts[0]==='='||/^e 0,/.test(pts);
+  const mid=one||pts[0]==='='||/^e 0,/.test(pts);
   return`<g${name?` data-m="${side}${name}"`:''}>${half}${mid?'':`<g transform="scale(-1 1)">${half}</g>`}</g>`;
  }).join('')+'</g>';
 }
-$('body').innerHTML=figure(FRONT,'F',0)+figure(BACK,'B',BX);
+$('body').innerHTML=figure(FRONT,'F',0)+figure(BACK,'B',BX)+Object.entries(PANELS).map(([p,P])=>figure(P.shapes,p,P.x,true)).join('');
 $('defs').innerHTML=[...angles].map(a=>`<pattern id="f${a}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><path d="M0,4H8" stroke="#16223a" stroke-opacity=".2" stroke-width="1.2"/></pattern>`).join('');
 
 /* saved progress */
@@ -38,6 +38,7 @@ function parse(text){
  if(s.v!==1||!(s.lv>=1&&s.lv<=TOTAL+1)||!s.it||typeof s.it!=='object')throw 0;
  for(const[id,q]of Object.entries(s.it))if(!card(id)||!['s','nl','iv','d','i','ok','no'].every(k=>Number.isFinite(q[k])))delete s.it[id];
  s.lv=Math.floor(s.lv);
+ s.alt=Array.isArray(s.alt)?s.alt.filter(id=>ALTS.some(v=>v.id===id)):[]; // saved before the side views existed
  for(const q of Object.values(s.it))if(!(q.t>=0))q.t=0; // saved before open mistakes were counted
  return s;
 }
@@ -82,15 +83,16 @@ const today=()=>new Date().toDateString();
 let cam=null,items=[],run=0,busy=false;
 const node=c=>$('body').querySelector(`[data-m="${c.key}"]`);
 const view=v=>({x:v[0]-v[2]*5/12,y:v[1]-v[2]/2,h:v[2]}), WHOLE=view([450,790,1890]);
-const tint=c=>{const l=CARDS.filter(o=>o.r===c.r);return COLORS[l.indexOf(c)%COLORS.length]};
+const tint=c=>{if(c.alt)c=CARDS.find(o=>o.name===c.name);const l=CARDS.filter(o=>o.r===c.r);return COLORS[l.indexOf(c)%COLORS.length]};
 function setCam(c){
  cam=c;$('body').setAttribute('viewBox',`${c.x} ${c.y} ${c.h*5/6} ${c.h}`);
- $('stage').dataset.side=c.h>1000?'':c.x+c.h*5/12>BX/2?'back':'front'; // the whole view shows both and has its own captions
+ $('stage').dataset.side=c.h>1000?'':c.x<PANELS.inner.x+500?'inner':c.x<-1500?'side':c.x+c.h*5/12>BX/2?'back':'front'; // the whole view shows both and has its own captions
  const k=$('stage').clientHeight/c.h;
  for(const it of items){it.px=(it.c.wx-c.x)*k;it.py=(it.c.y-c.y)*k;if(it.dot){it.dot.style.left=it.px+'px';it.dot.style.top=it.py+'px'}}
 }
 function fly(to,then){
- const me=run,from=cam||to,far=Math.hypot(to.x-from.x,to.y-from.y)+Math.abs(to.h-from.h),ms=calm.matches||far<1?0:250+Math.min(350,far*.3),t0=performance.now();
+ const cut=cam&&Math.abs(cam.x-to.x)>700&&Math.min(cam.x,to.x)<-1500; // another drawing: zoom in on it, do not cross the empty space
+ const me=run,from=cut?{x:to.x-to.h/12,y:to.y-to.h/10,h:to.h*1.2}:cam||to,far=Math.hypot(to.x-from.x,to.y-from.y)+Math.abs(to.h-from.h),ms=calm.matches||far<1?0:250+Math.min(350,far*.3),t0=performance.now();
  busy=true;
  const step=t=>{
   if(me!==run)return;
@@ -121,7 +123,7 @@ function clear(){
  $('body').querySelectorAll('.on').forEach(e=>{e.classList.remove('on');e.style.cssText=''});
  for(const i of['ask','tray','note'])$(i).innerHTML='';
 }
-const cream=r=>CARDS.filter(c=>c.r===r).forEach(c=>node(c).classList.add('on'));
+const cream=r=>[...CARDS,...ALTS].filter(c=>c.r===r).forEach(c=>node(c).classList.add('on'));
 function pill(c){
  let it=items.find(i=>i.c===c);if(!it){it={c};items.push(it);setCam(cam)}
  if(it.pill)return;
@@ -144,6 +146,7 @@ function home(){
  const go=$('go');go.innerHTML='';
  if(d.length)button(`חזרה יומית, ${d.length===1?'שריר אחד':d.length+' שרירים'}`,'go',go,()=>begin('review'));
  button(lv>TOTAL?'תרגול חופשי':lv===1?'להתחיל בשלב 1':`${isTest(lv)?'מבחן, שלב':'שלב'} ${lv}`,d.length?'':'go',go,()=>begin('level',lv));
+ if(!window.claude?.use)button('שרירים בתלת־ממד','',go,()=>location.assign('3d/'));
  if(loading())for(const b of go.children){b.disabled=true;b.textContent='טוען את ההתקדמות...'}
  $('map').innerHTML='';
  for(let n=1;n<=TOTAL;n++){
@@ -166,16 +169,17 @@ function next(){
  const p=s.done/(s.done+s.q.length||1);$('bar').firstElementChild.style.transform=`scaleX(${p})`;$('bar').ariaValueNow=Math.round(p*100);
  const t=s.q.shift();if(!t)return finish();
  s.t=t;s.first=true;
- if(t.k==='meet')meet(t);else if(t.k==='board')board(t);else ask(t);
+ if(t.k==='meet')meet(t);else if(t.k==='turn')turnTo(t);else if(t.k==='board')board(t);else ask(t);
 }
 function scored(id,ok){ // only the first try of each question counts
  const s=ses,n=s.mode==='level'?s.n:st.lv;
  if(!s.t.easy){s.total++;if(ok)s.right++}
  else if(ok)return; // right after being told: no proof of memory, the next level will check
- if(!ok&&!s.missed.has(id)){s.missed.add(id);if(s.q.length)s.q.push({k:'q',id,easy:true})}
+ if(!ok&&!s.missed.has(id)){s.missed.add(id);if(s.q.length)s.q.push({k:'q',id,easy:true,side:s.t.side})}
  grade(st,id,ok,n,Date.now());save();
 }
-const mixed=(c,o)=>confuse(st,c.id,o.id,ses.mode==='level'?ses.n:st.lv);
+const own=o=>o.alt?CARDS.find(c=>c.name===o.name&&st.it[c.id])||CARDS.find(c=>c.name===o.name):o;
+const mixed=(id,o)=>confuse(st,id,own(o).id,ses.mode==='level'?ses.n:st.lv);
 const step=()=>{ses.done++;next()};
 function explain(c,full){
  const p=el('p','',$('note'));p.append(c.act);
@@ -193,23 +197,32 @@ function meet(t){
  const c=card(t.id),known=CARDS.find(o=>o!==c&&o.name===c.name&&st.it[o.id]);
  add(st,c.id,ses.n);if(st.day!==today()){st.day=today();st.fresh=0}
  if(!t.again){st.fresh++;t.again=true}save();
- paint(c);fly(view(REGIONS[c.r].v),()=>pill(c));
+ paint(c);fly(view(viewOf(c.r)),()=>pill(c));
  $('ask').replaceChildren(known?'שריר מוכר, מזווית אחרת: ':'שריר חדש: ',bdi(c.name));explain(c,true);
  button('להמשיך','go',el('div','act',$('note')),step);
 }
 
+function turnTo(t){ // a known muscle, first time from the side
+ const c=card(t.side);if(!st.alt.includes(c.id)){st.alt.push(c.id);save()}
+ paint(c);fly(view(viewOf(c.r)),()=>pill(c));
+ $('ask').replaceChildren(`שריר מוכר, ${c.r[0]==='i'?'מהצד הפנימי':'מהצד'}: `,bdi(c.name));explain(c,true);
+ button('להמשיך','go',el('div','act',$('note')),step);
+}
+
 function ask(t){
- const c=card(t.id),q=t.easy?{f:rung(c),k:3}:form(st,c.id);
+ const id=t.id,q=t.easy?{f:rung(card(id)),k:3}:form(st,id);
+ if(!t.easy)t.side=turned(st,id)?.id;
+ const c=card(t.side||id); // the view to draw; the memory belongs to id
  let miss=0;
  const wrong=(e,said,o)=>{
-  shake(e);beep(150,.18,'triangle');if(o)mixed(c,o);if(!miss++)scored(c.id,false);
+  shake(e);beep(150,.18,'triangle');if(o)mixed(id,o);if(!miss++)scored(id,false);
   $('note').innerHTML='';if(said)el('p','',$('note')).append('זה ',bdi(said),miss<2?'. ננסה שוב':'');
   return miss>=2;
  };
- const right=()=>{if(!miss)scored(c.id,true);solved(c,!miss)};
+ const right=()=>{if(!miss)scored(id,true);solved(c,!miss)};
  if(q.f==='point'||q.f==='free'){
   cream(c.r);$('ask').replaceChildren(q.f==='free'?'לגעת בשריר, בלי נקודות:':'איפה השריר?');tag(c.name,$('tray')).tabIndex=-1;
-  const set=q.f==='free'?[]:options(st,c.id,'point',q.k).map(card);
+  const set=q.f==='free'?[]:options(st,id,'point',q.k,Math.random,c).map(card);
   items=set.map((o,i)=>({c:o,dot:el('button','dot',$('over'))}));
   const reveal=()=>{paint(c);$('tray').firstChild.style.setProperty('--c',tint(c));$('ask').textContent='הנה הוא. לגעת בו כדי להמשיך'};
   const hit=(o,e)=>{
@@ -221,19 +234,19 @@ function ask(t){
   tap=e=>{ // a finger is wider than a thin muscle: the target also wins within 12 px
    const near=[[0,0],[12,0],[-12,0],[0,12],[0,-12],[8,8],[-8,8],[8,-8],[-8,-8]].map(([x,y])=>document.elementFromPoint(e.clientX+x,e.clientY+y)?.closest('[data-m]')?.dataset.m);
    if(near.includes(c.key))return hit(c);
-   const o=CARDS.find(o=>o.r===c.r&&o.key===near[0]);if(o&&(q.f==='free'||set.includes(o)))hit(o,$('tray').firstChild);
+   const o=(c.alt?ALTS:CARDS).find(o=>o.r===c.r&&o.key===near[0]);if(o&&(q.f==='free'||set.includes(o)))hit(o,$('tray').firstChild);
   };
-  fly(view(REGIONS[c.r].v));
+  fly(view(viewOf(c.r)));
  }else if(q.f==='build'){
-  paint(c);$('ask').textContent='להרכיב את השם';fly(view(REGIONS[c.r].v));build(c,wrong,right);
+  paint(c);$('ask').textContent='להרכיב את השם';fly(view(viewOf(c.r)));build(c,wrong,right);
  }else{
   if(q.f==='action'){$('ask').replaceChildren(`איזה שריר ${c.act}?`);fly(WHOLE)}
-  else{cream(c.r);paint(c);$('ask').textContent='איך קוראים לשריר הצבוע?';fly(view(REGIONS[c.r].v))}
-  for(const o of options(st,c.id,q.f,q.k).map(card)){
+  else{cream(c.r);paint(c);$('ask').textContent='איך קוראים לשריר הצבוע?';fly(view(viewOf(c.r)))}
+  for(const o of options(st,id,q.f,q.k).map(card)){
    const b=tag(o.name,$('tray'));
    b.onclick=()=>{
     if(busy)return;
-    if(o===c){if(q.f==='action'){const me=run;cream(c.r);paint(c);fly(view(REGIONS[c.r].v),()=>me===run&&right());return}return right()}
+    if(o.id===id){if(q.f==='action'){const me=run;cream(c.r);paint(c);fly(view(viewOf(c.r)),()=>me===run&&right());return}return right()}
     b.style.setProperty('--c','#f68c7d');
     if(wrong(b,q.f==='name'?'':o.name,o))for(const x of $('tray').children)if(x.textContent===c.name)x.style.setProperty('--c',tint(c));
     if(miss<2&&q.f==='action'){$('note').innerHTML='';el('p','',$('note')).append(bdi(o.name),` ${o.act}`)}
@@ -267,7 +280,7 @@ function board(t){ // the original round: place every name you know in this regi
   if(!picked){shake($('tray'));return}
   const p=picked,b=[...$('tray').children].find(b=>b.textContent===p.name);pick(null);
   if(o!==p){
-   shake(e||b);shake(b);beep(150,.18,'triangle');mixed(p,o);if(!miss[p.id])scored(p.id,false);
+   shake(e||b);shake(b);beep(150,.18,'triangle');mixed(p.id,o);if(!miss[p.id])scored(p.id,false);
    if((miss[p.id]=(miss[p.id]||0)+1)>=2){paint(p);b.style.setProperty('--c',tint(p))}
    return;
   }
@@ -323,8 +336,8 @@ if('serviceWorker'in navigator&&(location.hostname.endsWith('.github.io')||locat
 
 // Self-check, open with #check: every point must sit on the visible part of its own muscle.
 if(location.hash==='#check'){
- window.checkResult=CARDS.filter(c=>{
-  const fig=$('body').children[c.back?1:0],hit=g=>[...g.querySelectorAll('.mu,.base,.hole')].some(p=>p.isPointInFill(new DOMPoint(p.parentNode.parentNode===fig?c.x:-c.x,c.y)));
+ window.checkResult=[...CARDS,...ALTS].filter(c=>{
+  const fig=c.alt?node(c).parentNode:$('body').children[c.back?1:0],hit=g=>[...g.querySelectorAll('.mu,.base,.hole')].some(p=>p.isPointInFill(new DOMPoint(p.parentNode.parentNode===fig?c.x:-c.x,c.y)));
   return[...fig.children].filter(hit).pop()?.dataset.m!==c.key;
  }).map(c=>c.id);
 }

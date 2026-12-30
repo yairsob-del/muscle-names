@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>שרירים בתלת־ממד</title>
+<meta name="theme-color" content="#f2e6d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Suez+One&display=swap">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="3d.css">
+</head>
+<body>
+<div id="app">
+ <header>
+  <button class="ic" id="exit" aria-label="חזרה"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h1 id="h1">שרירים בתלת־ממד</h1>
+  <div id="bar" role="progressbar" aria-label="התקדמות בתרגול" hidden><i></i></div>
+ </header>
+ <div class="stage" id="stage"><canvas id="c" aria-label="גוף בתלת־ממד. גרירה מסובבת, צביטה מקרבת"></canvas><p id="load" role="status">טוען את הגוף...</p></div>
+ <div id="layers" role="group" aria-label="הסרת שכבות" hidden><button value="0">הכול</button><button value="1">בלי החיצוניים</button><button value="2">רק העמוקים</button><button value="3">עצמות</button></div>
+ <main id="play" hidden><div id="ask" role="status"></div><div id="tray" dir="ltr"></div><div id="note"></div></main>
+ <main id="home">
+  <div class="sum"><span><b id="s1"></b>שרירים נלמדו</span><span><b id="s2"></b>זכורים היטב</span><span><b id="s3"></b>לחזרה עכשיו</span></div>
+  <p id="hint"></p>
+  <div class="act"><button class="go" id="go" disabled>להתחיל תרגול</button><button id="free" disabled>להסתכל חופשי</button></div>
+  <details><summary>מקור המודל</summary><p><bdi>Z-Anatomy</bdi>, בעיבוד <a href="https://github.com/musi27/live-anatomy-atlas"><bdi>Live Anatomy Atlas</bdi></a>, ברישיון <a href="https://creativecommons.org/licenses/by-sa/4.0/"><bdi>CC BY-SA 4.0</bdi></a>. מבוסס גם על <bdi>BodyParts3D, © The Database Center for Life Science</bdi>. המודל הוקטן ונצבע מחדש, והגרסה הזאת מופצת באותו רישיון. ללימוד בלבד, לא לשימוש רפואי.</p></details>
+ </main>
+</div>
+<script src="../data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 if(typeof module!=='undefined')Object.assign(globalThis,require('./data.js'));
 const TOTAL=200,DAY=864e5,NEW_PER_DAY=6;
 const GAP=[1,2,4,8,15,25,40,60,90];           // levels until a card returns, by strength
-const card=id=>CARDS.find(c=>c.id===id);
+const card=id=>CARDS.find(c=>c.id===id)||ALTS.find(c=>c.id===id);
 
 const isTest=n=>n%10===0&&n<=TOTAL;
 // One group (body region) at a time, one new muscle per level. Shaky knowledge first gets up to two levels without a new one. Every 5th level only looks back.
@@ -15,7 +15,7 @@ function intro(st,n){
  return[...begun.filter(id=>!(st.it[id].ok+st.it[id].no)),...left.filter(c=>c.r===r).slice(0,Math.max(0,count-begun.length)).map(c=>c.id)];
 }
 
-const blank=()=>({v:1,lv:1,it:{},day:'',fresh:0});
+const blank=()=>({v:1,lv:1,it:{},day:'',fresh:0,alt:[]}); // alt: side views already shown
 // it[id] = s strength, nl next level, iv interval in days, d due time, i intro level, ok / no first-try counts, t open mistakes, x the muscle it was last mixed up with, l last level seen
 const add=(st,id,n)=>st.it[id]??={s:0,nl:n,iv:0,d:0,i:n,ok:0,no:0,t:0};
 
@@ -43,7 +43,20 @@ function rank(st,n,now){ // open mistakes first, then most overdue by levels or 
 }
 const shuffle=(a,rnd=Math.random)=>{a=[...a];for(let i=a.length;i>1;){const j=rnd()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
+// Another angle: every second level shows one well-remembered muscle from the side, and asks it later in the same level.
+// From then on its normal questions sometimes use that view.
+const sides=(st,id)=>ALTS.filter(v=>v.name===card(id).name&&st.alt.includes(v.id));
+function turned(st,id,rnd=Math.random){const v=st.it[id].s>=2?sides(st,id):[];return v.length&&rnd()<.35?v[rnd()*v.length|0]:null}
+function turn(st,tasks){
+ const asked=new Set(tasks.flatMap(t=>t.ids||[t.id]).map(id=>card(id).name)),old=st.alt.map(card);
+ const best=Object.keys(st.it).filter(id=>card(id)&&st.it[id].s>=2&&!st.it[id].t&&!asked.has(card(id).name)).sort((a,b)=>st.it[b].s-st.it[a].s);
+ for(const id of best){const v=ALTS.filter(v=>v.name===card(id).name&&!st.alt.includes(v.id)).sort((a,b)=>old.some(o=>o.r===b.r)-old.some(o=>o.r===a.r))[0];if(v)return{id,side:v.id}}
+}
 function compose(st,n,now,rnd=Math.random,replay=false){
+ const tasks=plan(st,n,now,rnd,replay),v=replay||n%2||isTest(n)?null:turn(st,tasks);
+ return v?[{k:'turn',...v},...tasks.slice(0,-1),{k:'q',easy:true,...v},...tasks.slice(-1)]:tasks;
+}
+function plan(st,n,now,rnd,replay){
  const fresh=replay?[]:intro(st,n),q=id=>({k:'q',id}),ranked=rank(st,n,now).filter(id=>!fresh.includes(id));
  const back=ranked.filter(id=>ready(st.it[id],n,now)).slice(0,7),seen=id=>st.it[id].nl-(st.it[id].t?1:GAP[st.it[id].s]);
  const fill=k=>[...back,...ranked.filter(id=>!back.includes(id)).sort((a,b)=>seen(a)-seen(b)).slice(0,Math.max(0,k-back.length))]; // longest unseen
@@ -71,13 +84,15 @@ function form(st,id,rnd=Math.random){
  return{f,k:Math.min(5,3+s)};
 }
 // Wrong options: other muscles, learned ones and look-alike names first as the card gets stronger.
-function options(st,id,f,k,rnd=Math.random){
+// v: the view the question uses. Points are picked inside that view.
+function options(st,id,f,k,rnd=Math.random,v=card(id)){
  const c=card(id),s=st.it[id].s,seen=new Set([c.name]);
- let pool=shuffle(CARDS,rnd).filter(o=>o.id!==id&&(f!=='point'||o.r===c.r)&&!(f==='action'&&o.codes.some(x=>c.codes.includes(x))));
+ const point=f==='point',knows=o=>o.alt?CARDS.some(c=>c.name===o.name&&st.it[c.id]):st.it[o.id];
+ let pool=shuffle(point&&v.alt?ALTS:CARDS,rnd).filter(o=>o.id!==id&&(!point||o.r===v.r&&o!==v)&&!(f==='action'&&o.codes.some(x=>c.codes.includes(x))));
  const alike=o=>o.name.split(' ').some(w=>c.name.split(' ').includes(w));
- const w=o=>(st.it[o.id]?4:0)+(o.r===c.r?2:0)+(s>=3&&alike(o)?3:0)+(o.id===st.it[id].x?20:0);
+ const w=o=>(knows(o)?4:0)+(o.r===c.r?2:0)+(s>=3&&alike(o)?3:0)+(o.id===st.it[id].x||o.alt&&o.name===card(st.it[id].x)?.name?20:0);
  pool=pool.sort((a,b)=>w(b)-w(a)).filter(o=>f==='point'||!seen.has(o.name)&&seen.add(o.name));
- return shuffle([id,...pool.slice(0,k-1).map(o=>o.id)],rnd);
+ return shuffle([point?v.id:id,...pool.slice(0,k-1).map(o=>o.id)],rnd);
 }
 const parts=name=>name.includes(' ')?name.split(' '):name.match(/[^aeiouy]*[aeiouy]+(?:[^aeiouy]+$|[^aeiouy](?=[^aeiouyh]))?/gi);
 function tiles(name,rnd=Math.random){
@@ -86,4 +101,4 @@ function tiles(name,rnd=Math.random){
  const like=extra.filter(x=>(x[0]===x[0].toUpperCase())===(own[0][0]===own[0][0].toUpperCase())).slice(0,1);
  return shuffle([...own,...like,...extra.filter(x=>!like.includes(x)).slice(0,1)],rnd);
 }
-if(typeof module!=='undefined')module.exports={TOTAL,DAY,GAP,isTest,intro,blank,add,grade,confuse,shaky,due,rank,compose,composeReview,form,options,tiles,parts,card,CARDS,REGIONS,FACTS,LADDER};
+if(typeof module!=='undefined')module.exports={turned,ALTS,SIDES,PANELS,TOTAL,DAY,GAP,isTest,intro,blank,add,grade,confuse,shaky,due,rank,compose,composeReview,form,options,tiles,parts,card,CARDS,REGIONS,FACTS,LADDER};
