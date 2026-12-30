@@ -1,0 +1,13 @@
+{
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "app": "node build.mjs app",
+  "model": "node build.mjs model"
+ },
+ "devDependencies": {
+  "esbuild": "0.28.2",
+  "playwright": "1.62.1",
+  "three": "0.187.0"
+ }
+}

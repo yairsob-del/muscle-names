@@ -1,5 +1,5 @@
 // Raise V on every release: the phone then downloads all files together, never a mix.
-const V='muscles-9',FILES=['./','index.html','style.css','data.js','logic.js','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='muscles-10',FILES=['./','index.html','style.css','data.js','logic.js','app.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const CSS='https://fonts.googleapis.com/css2?family=Rubik:wght@400;600&family=Suez+One&display=swap';
 async function fonts(c){ // best effort: without them the system font is used
  const r=await fetch(CSS);if(!r.ok)return;await c.put(CSS,r.clone());

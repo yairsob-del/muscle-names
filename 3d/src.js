@@ -1,4 +1,4 @@
-// Source of app.js. After a change run muscle-3d-preview\build-app.cmd, and raise V3 in ../sw.js.
+// Source of app.js. After a change run node build.mjs app in ../tools, and raise V3 in ../sw.js.
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {LIST,DEEP,ATTACH,REGIONS,regionOf} from './muscles.js';

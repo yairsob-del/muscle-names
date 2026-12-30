@@ -10,13 +10,14 @@ Separate from the 2D game: own page, own saved progress (`muscles3d-v1`). It onl
 | `body.bin`, `body.json` | the model, and from where each muscle is really visible |
 | `test3d.mjs` | `node test3d.mjs` |
 
-After a change in `src.js`, `learn.js` or `muscles.js`: run `muscle-3d-preview\build-app.cmd`, then raise `V` in `../sw.js`.
-`muscle-3d-preview\build3d.cjs` rebuilds the model.
+After a change in `src.js`, `learn.js` or `muscles.js`: in `tools`, run `npm install` once and `node build.mjs app`, then raise `V` in `../sw.js`.
+`node build.mjs model` rebuilds the model from `tools/model`. After a change in `ATTACH`, run it too.
 
 ## Model: source, licence, changes
 
 - Z-Anatomy, CC BY-SA 4.0, as exported by Live Anatomy Atlas (github.com/musi27/live-anatomy-atlas, commit 7a4eb8d1d3f7f0f056ba2a036fd5a1dc51598c2a). Also based on BodyParts3D, © The Database Center for Life Science.
-- Changes: fewer triangles (478,308 to 210,448), left half only and mirrored on screen, muscles not taught merged by layer, new colours, longus and brevis of Extensor carpi radialis joined, Iliacus and Psoas major joined as Iliopsoas.
+- Changes: fewer triangles (469,566 to 205,171), left half only and mirrored on screen, muscles not taught merged by layer, new colours, longus and brevis of Extensor carpi radialis joined, Iliacus and Psoas major joined as Iliopsoas.
+- `tools/model/*.glb` are unchanged copies of the atlas's files (`arm.*` is its `upper-limb-left`), CC BY-SA 4.0. `tools/layers.json` is computed from them, same licence.
 - `body.bin` and `body.json` are shared under the same licence, CC BY-SA 4.0. three.js: MIT.
 
 ## Facts
