@@ -122,6 +122,7 @@ function clear(){
  items=[];tap=null;$('over').innerHTML=$('wire').innerHTML='';$('stage').className='stage';
  $('body').querySelectorAll('.on').forEach(e=>{e.classList.remove('on');e.style.cssText=''});
  for(const i of['ask','tray','note'])$(i).innerHTML='';
+ noPass();
 }
 const cream=r=>[...CARDS,...ALTS].filter(c=>c.r===r).forEach(c=>node(c).classList.add('on'));
 function pill(c){
@@ -134,6 +135,9 @@ function shake(e){e.classList.remove('no');void e.offsetWidth;e.classList.add('n
 const show=id=>{for(const i of['home','play','done'])$(i).hidden=i!==id;$('stage').hidden=id==='done';
  for(const i of['num','bar','exit'])$(i).hidden=id==='home';for(const i of['help','h1'])$(i).hidden=id!=='home';scrollTo(0,0)};
 const button=(text,cls,parent,fn)=>{const b=el('button',cls,parent,text);b.onclick=fn;return b};
+// "I don't know": counts as a miss, shows the answer and goes on. No second guess and no confusion recorded, nothing was mixed up.
+const noPass=()=>$('play').querySelector('.pass')?.remove();
+const pass=fn=>{const b=button('לא יודע, לדלג','pass',$('play'),()=>busy||fn());$('tray').after(b);return b};
 const bdi=s=>{const b=document.createElement('bdi');b.dir='ltr';b.textContent=s;return b};
 
 /* home: the body fills with colour as memory gets stronger */
@@ -187,7 +191,7 @@ function explain(c,full){
 }
 function wait(ms,fn){const me=run;setTimeout(()=>me===run&&fn(),ms)}
 function solved(c,ok){
- busy=true;paint(c);pill(c);$('tray').innerHTML='';$('note').innerHTML='';
+ busy=true;noPass();paint(c);pill(c);$('tray').innerHTML='';$('note').innerHTML='';
  $('ask').replaceChildren(ok?'נכון, ':'זה ',bdi(c.name));explain(c,!ok);
  if(ok){beep(560,.08);beep(840,.14,'sine',.07);wait(1400,step)}
  else button('להמשיך','go',el('div','act',$('note')),step).focus({preventScroll:true});
@@ -220,6 +224,11 @@ function ask(t){
   return miss>=2;
  };
  const right=()=>{if(!miss)scored(id,true);solved(c,!miss)};
+ pass(()=>{
+  if(!miss++)scored(id,false);
+  if(q.f!=='action')return solved(c,false);
+  noPass();cream(c.r);paint(c);fly(view(viewOf(c.r)),()=>solved(c,false)); // this question starts from the whole body
+ });
  if(q.f==='point'||q.f==='free'){
   cream(c.r);$('ask').replaceChildren(q.f==='free'?'לגעת בשריר, בלי נקודות:':'איפה השריר?');tag(c.name,$('tray')).tabIndex=-1;
   const set=q.f==='free'?[]:options(st,id,'point',q.k,Math.random,c).map(card);
@@ -273,7 +282,14 @@ function board(t){ // the original round: place every name you know in this regi
  const left=t.ids.map(card),miss={};let picked=null;
  cream(t.r);items=left.map((c,i)=>({c,dot:el('button','dot',$('over'))}));fly(view(REGIONS[t.r].v));
  $('ask').textContent=`${REGIONS[t.r].t}: לבחור שם, ואז לגעת בשריר`;
- const pick=c=>{picked=c;for(const b of $('tray').children)b.ariaPressed=b.textContent===c?.name;$('stage').classList.toggle('picking',!!c)};
+ const placed=(p,b)=>{paint(p);pill(p);b.remove();left.splice(left.indexOf(p),1);if(!left.length)noPass()};
+ const skip=pass(()=>{ // offered once a name is chosen: only that one is given up
+  const p=picked,b=[...$('tray').children].find(b=>b.textContent===p.name);pick(null);
+  if(!miss[p.id])scored(p.id,false);
+  placed(p,b);$('note').innerHTML='';explain(p,true);
+  if(!left.length){busy=true;button('להמשיך','go',el('div','act',$('note')),step).focus({preventScroll:true})}
+ });skip.hidden=true;
+ const pick=c=>{picked=c;for(const b of $('tray').children)b.ariaPressed=b.textContent===c?.name;$('stage').classList.toggle('picking',!!c);skip.hidden=!c;if(c)$('note').innerHTML=''};
  for(const c of shuffle(left))tag(c.name,$('tray')).onclick=()=>{pick(picked===c?null:c);beep(420,.05)};
  const hit=(o,e)=>{
   if(busy||!left.includes(o))return;
@@ -285,7 +301,7 @@ function board(t){ // the original round: place every name you know in this regi
    return;
   }
   if(!miss[p.id])scored(p.id,true);
-  paint(p);pill(p);b.remove();left.splice(left.indexOf(p),1);beep(560,.08);beep(840,.14,'sine',.07);
+  placed(p,b);beep(560,.08);beep(840,.14,'sine',.07);
   if(!left.length){busy=true;wait(1100,step)}
  };
  items.forEach((it,i)=>{it.dot.ariaLabel=`נקודה ${i+1}`;it.dot.onclick=()=>hit(it.c,it.dot)});

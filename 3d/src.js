@@ -94,12 +94,13 @@ const el=(t,cls,parent,text='')=>{const e=document.createElement(t);e.className=
 const bdi=s=>{const b=document.createElement('bdi');b.dir='ltr';b.textContent=s;return b};
 const tag=(name,fn)=>{const b=el('button','tag',$('tray'));b.append(document.createElement('i'),name);b.onclick=()=>fn(b);return b};
 const button=(text,cls,parent,fn)=>{const b=el('button',cls,parent,text);b.onclick=fn;return b};
+const noPass=()=>$('play').querySelector('.pass')?.remove();
 const shake=e=>{e.classList.remove('no');void e.offsetWidth;e.classList.add('no')};
 let ac;function beep(f,d,type='sine',wait=0){
   try{if(localStorage['mn-mute']==='1')return;ac??=new AudioContext();if(ac.state!=='running')ac.resume().catch(()=>{});const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch{}
 }
 let run=0;const later=(ms,fn)=>{const me=run;setTimeout(()=>me===run&&fn(),ms)};
-function clear(where){run++;tap=null;for(const i of['ask','tray','note'])$(i).replaceChildren();$('home').hidden=where!=='home';$('play').hidden=where==='home';$('bar').hidden=where!=='q';$('h1').hidden=where==='q';$('layers').hidden=where!=='explore'}
+function clear(where){run++;tap=null;noPass();for(const i of['ask','tray','note'])$(i).replaceChildren();$('home').hidden=where!=='home';$('play').hidden=where==='home';$('bar').hidden=where!=='q';$('h1').hidden=where==='q';$('layers').hidden=where!=='explore'}
 
 /* home */
 function home(){
@@ -133,18 +134,20 @@ function ask(t){
   const dir=L.direction(st,n,see,dirs,Math.random,f==='attach');
   if(f==='near'){set=L.neighbours(n,dir,see,centre);if(set.length<3)f='name'}
   q.v=dir;ses.kind=f;let miss=0,over=false;
+  const missed=()=>{if(!miss++){ses.missed.add(n);if(!t.easy){ses.total++;ses.q.push({k:'q',n,easy:true})}L.grade(st,n,false,now);save()}};
   const fail=(said,e)=>{ // true when the answer must be shown
     if(e)shake(e);beep(150,.18,'triangle');if(said){q.x=said}
-    if(!miss++){ses.missed.add(n);if(!t.easy){ses.total++;ses.q.push({k:'q',n,easy:true})}L.grade(st,n,false,now);save()}
+    missed();
     $('note').replaceChildren();if(miss<2){const p=el('p','',$('note'));p.append(...(said?['זה ',bdi(said),'. ננסה שוב']:['ננסה שוב']))}
     return miss>1;
   };
   const end=()=>{
-    if(over)return;over=true;tap=null;const ok=!miss;if(ok){if(!t.easy){ses.total++;ses.right++}L.grade(st,n,true,now);save()}
+    if(over)return;over=true;tap=null;noPass();const ok=!miss;if(ok){if(!t.easy){ses.total++;ses.right++}L.grade(st,n,true,now);save()}
     dress({peel,paint:new Map([[n,ok?GOOD:HI]]),side:f==='attach'?1:f==='find'?0:side});if(f==='find'||f==='attach')frame([n],f==='attach'?1:side,facing(see[n].b,f==='attach'?1:side),1.6);
     $('tray').replaceChildren();$('note').replaceChildren();$('ask').replaceChildren(ok?'נכון, ':'זה ',bdi(n));el('p','',$('note'),act(n)+'.'+peeled(n));
     if(ok){beep(560,.08);beep(840,.14,'sine',.07);later(1700,step)}else more();
   };
+  $('tray').after(button('לא יודע, לדלג','pass',$('play'),()=>{missed();end()})); // a miss without a wrong muscle to remember
   if(f==='name'||f==='attach'){
     if(f==='attach'){dress({marks:n});frame([n],1,facing(dir,1),1.15,'oi');$('ask').textContent='מי מתחיל באדום ונאחז בכחול?'}
     else{dress({peel,paint:new Map([[n,HI]]),side,ghost:q.s>=2&&Math.random()<.3});frame([n],side,facing(dir,side),1.3+Math.random()*.7);$('ask').textContent='איך קוראים לשריר הצבוע?'}
