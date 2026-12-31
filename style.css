@@ -55,6 +55,7 @@ h1{flex:1}
 .slots{flex-basis:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:44px}
 .slots .chip{background:#fff}
 .gap{width:52px;height:44px;border:2px dashed #8b7d6d;border-radius:8px}
+.pass{display:block;min-height:44px;margin:4px auto;padding:0 16px;border:0;background:none;color:#5c4f43;font-size:15px;text-decoration:underline;text-underline-offset:4px}
 #note{text-align:center}
 #note p{margin:0 0 8px;line-height:1.4}
 #note .hook{font-size:14px;color:#5c4f43;margin-bottom:12px}
